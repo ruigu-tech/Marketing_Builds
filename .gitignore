@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+.venv/
+venv/
+.DS_Store
+
+# generated outputs
+out/
+dashboard.html
+*-audit.md
