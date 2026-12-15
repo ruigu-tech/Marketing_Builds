@@ -1,0 +1,9 @@
+{
+  "taste and quality": ["taste", "flavour", "flavor", "delicious", "bitter", "smooth", "sour", "burnt", "quality", "stale"],
+  "freshness": ["fresh", "roasted", "roast date", "stale"],
+  "price and value": ["price", "expensive", "pricey", "worth", "cost", "cheap", "$", "per cup", "value"],
+  "delivery": ["delivery", "shipping", "arrived", "late", "package", "courier", "on time"],
+  "subscription and cancelling": ["subscription", "subscribe", "cancel", "skip", "pause", "plan"],
+  "customer service": ["support", "service", "reply", "email", "helpful", "rude", "refund"],
+  "brewing and grind": ["grind", "espresso", "french press", "pour over", "aeropress", "brew"]
+}

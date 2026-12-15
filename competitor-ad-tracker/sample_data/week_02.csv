@@ -1,0 +1,8 @@
+ad_id,competitor,started,format,body,landing_url
+a1,Bean Box Co,2026-09-14,video,"Your cafe habit costs $1,200 a year. Ours costs $24 a month.",beanbox.example/subscribe
+a4,Bean Box Co,2027-01-10,video,"Your cafe latte costs $6. Ours costs 90 cents. Here's the maths.",beanbox.example/subscribe
+a5,Bean Box Co,2027-01-11,image,"Cafe quality at home for under $1 a cup",beanbox.example/subscribe
+b1,Roastery Direct,2026-11-20,video,"Watch us roast your beans the day they ship.",roastery.example/how
+b2,Roastery Direct,2026-12-30,image,"Free grinder with annual plans",roastery.example/annual
+b3,Roastery Direct,2027-01-09,video,"Cafe coffee, without the cafe price. Roasted fresh every week.",roastery.example/subscribe
+c1,Daily Grind Club,2026-10-01,carousel,"Three origins, one box. Find your favourite.",dailygrind.example/sampler

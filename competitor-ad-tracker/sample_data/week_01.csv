@@ -1,0 +1,7 @@
+ad_id,competitor,started,format,body,landing_url
+a1,Bean Box Co,2026-09-14,video,"Your cafe habit costs $1,200 a year. Ours costs $24 a month.",beanbox.example/subscribe
+a2,Bean Box Co,2026-12-28,image,"New: holiday blend, limited run.",beanbox.example/holiday
+a3,Bean Box Co,2027-01-02,image,"20% off your first bag with code NEWYEAR",beanbox.example/offer
+b1,Roastery Direct,2026-11-20,video,"Watch us roast your beans the day they ship.",roastery.example/how
+b2,Roastery Direct,2026-12-30,image,"Free grinder with annual plans",roastery.example/annual
+c1,Daily Grind Club,2026-10-01,carousel,"Three origins, one box. Find your favourite.",dailygrind.example/sampler
