@@ -109,4 +109,4 @@ MIT. See [LICENSE](LICENSE).
 
 ## About
 
-James Ruigu, project manager and marketing strategist in Nairobi. I run cross-functional growth teams and build the systems that keep them in sync. [LinkedIn](https://www.linkedin.com/)
+James Ruigu, project manager and marketing strategist in Nairobi. I run cross-functional growth teams and build the systems that keep them in sync. [LinkedIn](https://www.linkedin.com/in/james-ruigu/)
