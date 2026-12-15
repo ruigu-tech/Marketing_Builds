@@ -1,0 +1,29 @@
+{
+  "name": "Northwind Coffee, US home-brew subscription (illustrative figures)",
+  "tam": {"people": 150000000, "annual_spend_per_person": 180, "source": "Illustrative: US adults who drink coffee at home"},
+  "ltv_tiers": [
+    {"name": "low", "ltv": 72},
+    {"name": "mid", "ltv": 160},
+    {"name": "high", "ltv": 310}
+  ],
+  "personas": [
+    {"name": "The ritual brewer", "filters": [
+      {"label": "Brews coffee at home most days", "share": 0.55, "source": "Illustrative survey share"},
+      {"label": "Buys whole bean or specialty", "share": 0.22, "source": "Illustrative category data"},
+      {"label": "Buys coffee online at least once a year", "share": 0.35, "source": "Illustrative e-commerce share"},
+      {"label": "Open to a subscription", "share": 0.30, "source": "Illustrative intent question"}
+    ]},
+    {"name": "The cafe switcher", "filters": [
+      {"label": "Buys 2+ cafe drinks a week", "share": 0.28, "source": "Illustrative survey share"},
+      {"label": "Says they want to spend less on cafes", "share": 0.40, "source": "Illustrative survey share"},
+      {"label": "Owns a home brewer", "share": 0.60, "source": "Illustrative ownership data"},
+      {"label": "Open to a subscription", "share": 0.20, "source": "Illustrative intent question"}
+    ]},
+    {"name": "The gift buyer", "filters": [
+      {"label": "Buys a food or drink gift each year", "share": 0.45, "source": "Illustrative survey share"},
+      {"label": "Has a coffee lover to buy for", "share": 0.30, "source": "Illustrative"},
+      {"label": "Would buy a gift subscription", "share": 0.10, "source": "Illustrative"}
+    ]}
+  ],
+  "actual_customers": 4200
+}
