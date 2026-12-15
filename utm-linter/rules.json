@@ -1,0 +1,10 @@
+{
+  "sources": ["facebook", "instagram", "google", "tiktok", "klaviyo", "youtube", "partner", "influencer"],
+  "mediums": ["paid-social", "cpc", "email", "sms", "organic-social", "referral", "affiliate"],
+  "source_medium": {
+    "facebook": ["paid-social", "organic-social"],
+    "instagram": ["paid-social", "organic-social"],
+    "google": ["cpc"],
+    "klaviyo": ["email", "sms"]
+  }
+}
