@@ -1,0 +1,9 @@
+[09:00] Maya: Morning all. Quick one today. Sales dipped over the weekend, so I want each team's read on why.
+[09:01] Leo: Checkout completion dropped from 62 to 53 percent. I'll check the payment options on mobile today.
+[09:02] Maya: Good. Priya, can you pull the weekend ad numbers by Wednesday?
+[09:02] Priya: Sure. I'll also look at whether the new creative is fatiguing.
+[09:03] Sam: The welcome email still says the old price. Can you approve the new copy?
+[09:04] Maya: Yes, I'll approve it after this call. And we decided to keep the $24 price through February.
+[09:05] Leo: Agreed. Let's go with the 48-hour roast claim on the product page too.
+[09:06] Sam: Let me draft the FAQ from the comments, I can have it by Friday.
+[09:07] Maya: Great. Next standup is tomorrow, same time.

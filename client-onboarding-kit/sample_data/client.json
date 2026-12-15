@@ -1,0 +1,20 @@
+{
+  "client": "Northwind Coffee",
+  "kickoff": "2027-02-01",
+  "client_contact": "Maya (Founder)",
+  "team": [
+    {"name": "Alex", "email": "alex@agency.example", "role": "lead"},
+    {"name": "Jo", "email": "jo@agency.example", "role": "pm"},
+    {"name": "Priya", "email": "priya@agency.example", "role": "media"},
+    {"name": "Sam", "email": "sam@agency.example", "role": "email"},
+    {"name": "Leo", "email": "leo@agency.example", "role": "web"}
+  ],
+  "platforms": [
+    {"name": "Meta Business Manager", "level": "Admin on ad account", "granted_by": "Maya (Founder)", "roles": ["lead", "media"]},
+    {"name": "Google Ads", "level": "Standard", "granted_by": "Maya (Founder)", "roles": ["lead", "media"]},
+    {"name": "GA4", "level": "Editor", "granted_by": "Dev agency (Tom)", "roles": ["lead", "media", "web"]},
+    {"name": "Shopify", "level": "Staff: products, orders, themes", "granted_by": "Maya (Founder)", "roles": ["lead", "web", "email"]},
+    {"name": "Klaviyo", "level": "Manager", "granted_by": "Maya (Founder)", "roles": ["lead", "email"]},
+    {"name": "Google Drive brand folder", "level": "Viewer", "granted_by": "Maya (Founder)"}
+  ]
+}

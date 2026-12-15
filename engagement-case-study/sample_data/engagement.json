@@ -1,0 +1,25 @@
+{
+  "name": "Northwind Coffee subscription sprint (sample)",
+  "summary": "A six-week sprint to make a coffee subscription profitable to acquire. Acquisition costs fell fast; retention did not keep up.",
+  "start": "2027-02-01", "end": "2027-03-14", "days": 42, "team_size": 9,
+  "outcome": "Targets met on acquisition; retention work carried into the next quarter",
+  "metrics": [
+    {"name": "New-customer CAC", "start": 64, "end": 29, "unit": "$", "better": "down", "days": 24},
+    {"name": "Product page conversion", "start": 1.1, "end": 3.4, "unit": "%", "better": "up", "days": 18},
+    {"name": "New subscriptions per week", "start": 120, "end": 410, "unit": "", "better": "up", "days": 30},
+    {"name": "Same-day cancellation rate", "start": 8, "end": 14, "unit": "%", "better": "down", "days": 42}
+  ],
+  "deliverables": {"complete": 17, "partial": 4, "total": 24},
+  "team_scores": {"psychological_safety": 5, "dependability": 3, "structure_and_clarity": 4, "meaning": 4, "impact": 4},
+  "aar": [
+    {"area": "Acquisition", "planned": "CAC under $35 by week 6", "actual": "$29 by week 4", "why": "New product page and per-cup angle", "next": "Keep: test the page before scaling spend"},
+    {"area": "Retention", "planned": "Post-purchase flow live by week 2", "actual": "Still in draft at the end", "why": "Waiting on approval with no owner or deadline", "next": "Change: every blocked item gets an owner and escalates after 7 days"},
+    {"area": "Offer", "planned": "Free first bag pays back by order 3", "actual": "Same-day cancellations rose to 14%", "why": "Break-even repeat rate never written down", "next": "Change: write the break-even condition before launch"}
+  ],
+  "rules": [
+    "Write the offer's break-even condition before spending, and give it an owner.",
+    "Track every deliverable with an owner and an age, not just a weekly plan.",
+    "Escalate any item blocked for more than 7 days.",
+    "Billing and pricing changes always get full testing, however urgent."
+  ]
+}

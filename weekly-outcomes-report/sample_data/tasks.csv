@@ -1,0 +1,11 @@
+task,owner,status,committed_week,due,done_on,created,blocked_by
+Launch spring landing page,Leo,done,2027-01-11,2027-01-14,2027-01-14,2027-01-04,
+Fix mobile checkout payment options,Leo,in progress,2027-01-11,2027-01-13,,2027-01-11,
+New welcome email copy,Sam,done,2027-01-11,2027-01-12,2027-01-12,2027-01-08,
+Post-purchase email flow,Sam,blocked,2026-12-28,2027-01-08,,2026-12-20,Client approval of copy
+FAQ from customer comments,Sam,todo,2027-01-11,2027-01-15,,2027-01-11,
+Weekend ad performance read,Priya,done,2027-01-11,2027-01-13,2027-01-13,2027-01-11,
+Three new hooks on per-cup angle,Priya,in progress,2027-01-04,2027-01-09,,2027-01-02,
+Creator contracts signed,Maya,todo,2026-12-28,2027-01-06,,2026-12-15,
+Monthly report to client,Maya,done,2027-01-11,2027-01-15,2027-01-15,2027-01-11,
+Google Ads conversion tracking fix,Priya,blocked,2027-01-11,2027-01-12,,2027-01-10,Client developer access
