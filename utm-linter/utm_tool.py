@@ -72,12 +72,17 @@ def main(argv=None):
     l = sub.add_parser("lint")
     l.add_argument("csv", type=Path)
     l.add_argument("--rules", type=Path, default=HERE / "rules.json")
+    l.add_argument("--json", action="store_true", help="Print machine-readable JSON")
     a = p.parse_args(argv)
     if a.cmd == "build":
         print(build(a.url, a.source, a.medium, a.campaign, a.content, a.term))
         return 0
     rules = json.loads(a.rules.read_text())
     rows = list(csv.DictReader(a.csv.open(newline="", encoding="utf-8")))
+    if a.json:
+        out = [{"url": r["url"], "problems": lint(r["url"], rules)} for r in rows]
+        print(json.dumps(out, indent=2))
+        return 1 if any(o["problems"] for o in out) else 0
     bad = 0
     print("# UTM lint\n")
     for i, r in enumerate(rows, 1):

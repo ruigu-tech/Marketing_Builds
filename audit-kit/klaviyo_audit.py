@@ -68,11 +68,15 @@ def to_markdown(report: dict) -> str:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report")
     p.add_argument("export", type=Path)
     p.add_argument("--checklist", type=Path, default=HERE / "checklists" / "klaviyo_flows.json")
     p.add_argument("--out", type=Path)
     a = p.parse_args(argv)
     report = audit(json.loads(a.export.read_text(encoding="utf-8")), json.loads(a.checklist.read_text(encoding="utf-8")))
+    if a.json:
+        print(json.dumps(report, indent=2, default=str))
+        return 0
     md = to_markdown(report)
     if a.out:
         a.out.write_text(md, encoding="utf-8")

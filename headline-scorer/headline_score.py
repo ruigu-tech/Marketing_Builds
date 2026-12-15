@@ -10,8 +10,11 @@ This is a first-pass filter for a long list, not a replacement for a test.
 
 Usage:
     python headline_score.py sample_data/headlines.txt [--brand Northwind]
+    python headline_score.py --json sample_data/headlines.txt
+    pbpaste | python headline_score.py -
 """
 import argparse
+import json
 import math
 import re
 import sys
@@ -59,11 +62,16 @@ def score(headline, brand=None):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("file", type=Path, help="One headline per line")
+    p.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report")
+    p.add_argument("file", help="One headline per line, or - for stdin")
     p.add_argument("--brand", help="Brand name, so brand-first headlines are marked down")
     a = p.parse_args(argv)
-    lines = [l.strip() for l in a.file.read_text(encoding="utf-8").splitlines() if l.strip()]
+    text = sys.stdin.read() if a.file == "-" else Path(a.file).read_text(encoding="utf-8")
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
     results = sorted((score(l, a.brand) for l in lines), key=lambda r: -r["score"])
+    if a.json:
+        print(json.dumps(results, indent=2))
+        return 0
     print("# Headline scores\n")
     print("| Rank | Score | Headline | Fix first |\n| --- | --- | --- | --- |")
     for i, r in enumerate(results, 1):

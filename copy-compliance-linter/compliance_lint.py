@@ -10,6 +10,11 @@ qualified reviewer.
 
 Usage:
     python compliance_lint.py sample_data/ad_copy.txt [more files...] [--rules rules.json]
+    cat draft.txt | python compliance_lint.py -           # read from stdin
+    python compliance_lint.py --json draft.txt            # machine-readable
+    python compliance_lint.py --strict draft.txt          # exit 1 on any hit, not just high risk
+
+Add "compliance-ignore" anywhere on a line to skip it (for an approved, documented claim).
 """
 import argparse
 import json
@@ -31,6 +36,8 @@ def load_rules(path):
 def lint(text, rules):
     hits = []
     for n, line in enumerate(text.splitlines(), 1):
+        if "compliance-ignore" in line:
+            continue
         for r in rules:
             for m in r["re"].finditer(line):
                 hits.append({"line": n, "match": m.group(0), "category": r["category"], "severity": r["severity"],
@@ -40,14 +47,24 @@ def lint(text, rules):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("files", nargs="+", type=Path)
+    p.add_argument("files", nargs="+", help="Files to check, or - for stdin")
+    p.add_argument("--json", action="store_true", help="Print machine-readable JSON")
+    p.add_argument("--strict", action="store_true", help="Exit 1 on any hit, not only high risk")
     p.add_argument("--rules", type=Path, default=HERE / "rules.json")
     a = p.parse_args(argv)
     rules = load_rules(a.rules)
-    worst = None
+    worst, all_hits = None, {}
     for f in a.files:
-        hits = lint(f.read_text(encoding="utf-8"), rules)
-        print(f"# Compliance check: {f.name}\n")
+        text = sys.stdin.read() if f == "-" else Path(f).read_text(encoding="utf-8")
+        name = "stdin" if f == "-" else Path(f).name
+        hits = lint(text, rules)
+        all_hits[name] = hits
+        if hits:
+            top = min(ORDER[h["severity"]] for h in hits)
+            worst = top if worst is None else min(worst, top)
+        if a.json:
+            continue
+        print(f"# Compliance check: {name}\n")
         if not hits:
             print("No issues found.\n")
             continue
@@ -57,9 +74,11 @@ def main(argv=None):
         for h in hits:
             print(f"| {h['line']} | {h['severity']} | \"{h['match']}\" | {h['why']} | {h['instead']} |")
         print()
-        top = min(ORDER[h["severity"]] for h in hits)
-        worst = top if worst is None else min(worst, top)
-    return 0 if worst is None or worst > 0 else 1
+    if a.json:
+        print(json.dumps(all_hits, indent=2))
+    if worst is None:
+        return 0
+    return 1 if (a.strict or worst == 0) else 0
 
 
 if __name__ == "__main__":

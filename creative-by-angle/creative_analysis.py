@@ -10,6 +10,7 @@ Usage:
     python creative_analysis.py sample_data/ads.csv --pattern format_angle_creator_version --min-spend 300
 """
 import argparse
+import json
 import csv
 import sys
 from collections import defaultdict
@@ -73,6 +74,7 @@ def report(tables, unparsed, skip=("version",)):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report")
     p.add_argument("csv", type=Path)
     p.add_argument("--pattern", default="format_angle_creator_version", help="Name parts in order, joined by the separator")
     p.add_argument("--sep", default="_")
@@ -80,7 +82,9 @@ def main(argv=None):
     a = p.parse_args(argv)
     fields = a.pattern.split("_") if a.sep == "_" else a.pattern.split(a.sep)
     rows = list(csv.DictReader(a.csv.open(newline="", encoding="utf-8")))
-    print(report(*analyse(rows, fields, a.sep, a.min_spend)))
+    tables, unparsed = analyse(rows, fields, a.sep, a.min_spend)
+    result = {"tables": tables, "unparsed": unparsed}
+    print(json.dumps(result, indent=2, default=str) if a.json else report(tables, unparsed))
     return 0
 
 

@@ -63,9 +63,11 @@ def report(r):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report")
     p.add_argument("model", type=Path)
     a = p.parse_args(argv)
-    print(report(size(json.loads(a.model.read_text(encoding="utf-8")))))
+    result = size(json.loads(a.model.read_text(encoding="utf-8")))
+    print(json.dumps(result, indent=2, default=str) if a.json else report(result))
     return 0
 
 

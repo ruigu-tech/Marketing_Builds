@@ -9,6 +9,7 @@ Usage:
     python scaling_plan.py --current 200 --target 1000 --cpa 24 --target-cpa 30 --step 0.2 --every 3 --start 2027-02-01
 """
 import argparse
+import json
 import datetime as dt
 import math
 import sys
@@ -64,6 +65,7 @@ def report(p, current, target):
 
 def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report")
     a.add_argument("--current", type=float, required=True, help="Current daily budget")
     a.add_argument("--target", type=float, required=True, help="Target daily budget")
     a.add_argument("--cpa", type=float, required=True, help="Current 7-day CPA")
@@ -73,7 +75,8 @@ def main(argv=None):
     a.add_argument("--every", type=int, default=3, help="Days between steps")
     a.add_argument("--start", type=dt.date.fromisoformat)
     x = a.parse_args(argv)
-    print(report(plan(x.current, x.target, x.cpa, x.target_cpa, x.frequency, x.step, x.every, x.start), x.current, x.target))
+    result = plan(x.current, x.target, x.cpa, x.target_cpa, x.frequency, x.step, x.every, x.start)
+    print(json.dumps(result, indent=2, default=str) if x.json else report(result, x.current, x.target))
     return 0
 
 

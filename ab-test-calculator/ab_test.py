@@ -9,6 +9,7 @@ Usage:
     python ab_test.py analyse --a-visitors 21000 --a-conversions 590 --b-visitors 20800 --b-conversions 668 --planned 25000
 """
 import argparse
+import json
 import math
 import sys
 from statistics import NormalDist
@@ -54,14 +55,20 @@ def main(argv=None):
     s.add_argument("--daily-visitors", type=float, help="Total daily visitors split across both variants")
     s.add_argument("--alpha", type=float, default=0.05)
     s.add_argument("--power", type=float, default=0.8)
+    s.add_argument("--json", action="store_true", help="Print machine-readable JSON")
     an = sub.add_parser("analyse")
     for k in ("a-visitors", "a-conversions", "b-visitors", "b-conversions"):
         an.add_argument(f"--{k}", type=int, required=True)
     an.add_argument("--planned", type=int, help="Planned visitors per variant from 'size'")
     an.add_argument("--alpha", type=float, default=0.05)
+    an.add_argument("--json", action="store_true", help="Print machine-readable JSON")
     a = p.parse_args(argv)
     if a.cmd == "size":
         n = sample_size(a.baseline, a.mde, a.alpha, a.power)
+        if a.json:
+            days = math.ceil(2 * n / a.daily_visitors) if a.daily_visitors else None
+            print(json.dumps({"per_variant": n, "total": 2 * n, "days": days}, indent=2))
+            return 0
         print(f"# A/B test plan\n\nTo detect a {a.mde:.0%} lift on a {a.baseline:.2%} conversion rate "
               f"({a.power:.0%} power, {1 - a.alpha:.0%} confidence), you need **{n:,} visitors per variant** ({2 * n:,} total).")
         if a.daily_visitors:
@@ -71,6 +78,9 @@ def main(argv=None):
                   f"({weeks * 7} days) so every weekday is counted, and do not stop early.")
         return 0
     r = analyse(a.a_visitors, a.a_conversions, a.b_visitors, a.b_conversions, a.alpha, a.planned)
+    if a.json:
+        print(json.dumps(r, indent=2))
+        return 0
     print("\n".join([
         "# A/B test result", "",
         "| | Visitors | Conversions | Rate |", "| --- | --- | --- | --- |",

@@ -8,6 +8,7 @@ Usage:
     python mer_plan.py --revenue 150000 --margin 0.62 --fixed 38000 --profit-target 15000 --aov 54 --new-share 0.6
 """
 import argparse
+import json
 import sys
 
 
@@ -46,6 +47,7 @@ def report(p, a):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report")
     p.add_argument("--revenue", type=float, required=True, help="Revenue for the period")
     p.add_argument("--margin", type=float, required=True, help="Gross margin after product, shipping and fees, 0 to 1")
     p.add_argument("--fixed", type=float, required=True, help="Fixed costs for the period (team, tools, rent)")
@@ -53,7 +55,8 @@ def main(argv=None):
     p.add_argument("--aov", type=float, required=True, help="Average order value")
     p.add_argument("--new-share", type=float, default=0.6, help="Share of orders from new customers")
     a = p.parse_args(argv)
-    print(report(plan(a.revenue, a.margin, a.fixed, a.profit_target, a.aov, a.new_share), a))
+    result = plan(a.revenue, a.margin, a.fixed, a.profit_target, a.aov, a.new_share)
+    print(json.dumps(result, indent=2, default=str) if a.json else report(result, a))
     return 0
 
 

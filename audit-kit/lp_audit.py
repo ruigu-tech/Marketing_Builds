@@ -10,6 +10,7 @@ Usage:
     python lp_audit.py https://example.com --out lp-audit.md
 """
 import argparse
+import json
 import re
 import sys
 import urllib.request
@@ -142,10 +143,14 @@ def to_markdown(report: dict, source: str) -> str:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report")
     p.add_argument("source", help="A URL or a local HTML file")
     p.add_argument("--out", type=Path)
     a = p.parse_args(argv)
     report = audit(fetch(a.source))
+    if a.json:
+        print(json.dumps(report, indent=2, default=str))
+        return 0
     md = to_markdown(report, a.source)
     if a.out:
         a.out.write_text(md, encoding="utf-8")

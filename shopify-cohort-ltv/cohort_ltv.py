@@ -11,6 +11,7 @@ Usage:
     python cohort_ltv.py --make-sample
 """
 import argparse
+import json
 import csv
 import datetime as dt
 import random
@@ -111,6 +112,7 @@ def make_sample(path=HERE / "sample_data" / "orders.csv"):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report")
     p.add_argument("csv", nargs="?", type=Path)
     p.add_argument("--months", type=int, default=6)
     p.add_argument("--make-sample", action="store_true")
@@ -120,7 +122,8 @@ def main(argv=None):
         return 0
     if not a.csv:
         p.error("give an orders CSV, or --make-sample")
-    print(report(analyse(list(csv.DictReader(a.csv.open(newline="", encoding="utf-8"))), a.months)))
+    result = analyse(list(csv.DictReader(a.csv.open(newline="", encoding="utf-8"))), a.months)
+    print(json.dumps(result, indent=2, default=str) if a.json else report(result))
     return 0
 
 

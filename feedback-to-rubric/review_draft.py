@@ -71,6 +71,7 @@ def llm_review(rubric: dict, text: str, asset_type: str) -> str:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report")
     parser.add_argument("rubric_json", type=Path)
     parser.add_argument("draft", type=Path)
     parser.add_argument("--type", default="ad", help="Asset type as in the feedback CSV (ad, email, landing_page)")
@@ -81,6 +82,9 @@ def main(argv=None) -> int:
     text = args.draft.read_text(encoding="utf-8")
     results = review(rubric, text, args.type)
 
+    if args.json:
+        print(json.dumps(results, indent=2))
+        return 1 if any(r["result"] in ("fail", "fix") for r in results) else 0
     print(f"Review of {args.draft} ({args.type})\n")
     print(f"{'Result':<7} {'Tag':<10} Detail")
     for r in results:

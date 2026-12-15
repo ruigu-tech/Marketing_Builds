@@ -18,6 +18,7 @@ Usage:
     python weekly_outcomes.py sample_data/tasks.csv --week 2027-01-11 [--escalate-days 14]
 """
 import argparse
+import json
 import csv
 import datetime as dt
 import sys
@@ -85,12 +86,14 @@ def report(r):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report")
     p.add_argument("csv", type=Path)
     p.add_argument("--week", type=dt.date.fromisoformat, required=True, help="Monday of the week to report")
     p.add_argument("--escalate-days", type=int, default=14)
     a = p.parse_args(argv)
     rows = list(csv.DictReader(a.csv.open(newline="", encoding="utf-8")))
-    print(report(build(rows, a.week, a.escalate_days)))
+    result = build(rows, a.week, a.escalate_days)
+    print(json.dumps(result, indent=2, default=str) if a.json else report(result))
     return 0
 
 

@@ -12,6 +12,7 @@ Usage:
     python pacing.py sample_data/plan.csv sample_data/spend.csv --today 2027-01-18
 """
 import argparse
+import json
 import calendar
 import csv
 import datetime as dt
@@ -58,13 +59,15 @@ def report(r):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report")
     p.add_argument("plan", type=Path)
     p.add_argument("spend", type=Path)
     p.add_argument("--today", type=dt.date.fromisoformat, default=dt.date.today())
     a = p.parse_args(argv)
     plan = {r["channel"]: float(r["monthly_budget"]) for r in csv.DictReader(a.plan.open(newline=""))}
     spend = list(csv.DictReader(a.spend.open(newline="")))
-    print(report(pace(plan, spend, a.today)))
+    result = pace(plan, spend, a.today)
+    print(json.dumps(result, indent=2, default=str) if a.json else report(result))
     return 0
 
 

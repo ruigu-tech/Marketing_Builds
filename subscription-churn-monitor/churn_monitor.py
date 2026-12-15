@@ -13,6 +13,7 @@ Usage:
     python churn_monitor.py --make-sample
 """
 import argparse
+import json
 import csv
 import datetime as dt
 import random
@@ -111,6 +112,7 @@ def make_sample(path=HERE / "sample_data" / "subscriptions.csv"):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report")
     p.add_argument("csv", nargs="?", type=Path)
     p.add_argument("--breakeven-orders", type=int, default=3)
     p.add_argument("--required-share", type=float, default=0.35)
@@ -123,7 +125,7 @@ def main(argv=None):
         p.error("give a subscriptions CSV, or --make-sample")
     rows = list(csv.DictReader(a.csv.open(newline="", encoding="utf-8")))
     r = analyse(rows, a.breakeven_orders, a.required_share)
-    print(report(r))
+    print(json.dumps(r, indent=2, default=str) if a.json else report(r))
     return 1 if r["alarms"] else 0
 
 

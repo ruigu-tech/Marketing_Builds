@@ -9,6 +9,7 @@ Usage:
     python scripts/brain_health.py ./my-brain [--max-open-days 7] [--today 2027-01-20]
 """
 import argparse
+import json
 import datetime as dt
 import re
 import sys
@@ -85,6 +86,7 @@ def proposed_rules(brain: Path, min_count: int = 3) -> list[tuple[str, int]]:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report")
     parser.add_argument("brain", type=Path)
     parser.add_argument("--max-open-days", type=int, default=7)
     parser.add_argument("--today", type=dt.date.fromisoformat, default=dt.date.today())
@@ -94,6 +96,9 @@ def main(argv=None) -> int:
     conflicts = check_conflicts(args.brain, args.today, args.max_open_days)
     rules = proposed_rules(args.brain)
 
+    if args.json:
+        print(json.dumps({"decisions": decisions, "stale_conflicts": conflicts, "proposed_rules": rules}, indent=2))
+        return 1 if (decisions or conflicts) else 0
     print(f"Brain health for {args.brain}\n")
     print(f"Decisions missing a date, owner or source: {len(decisions)}")
     for p in decisions:

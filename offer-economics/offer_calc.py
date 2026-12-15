@@ -9,6 +9,7 @@ Usage:
     python offer_calc.py --price 36 --cogs 11 --shipping 6 --retention 0.7 --cac 40 --horizon 12
 """
 import argparse
+import json
 import sys
 
 
@@ -66,6 +67,7 @@ def report(e):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report")
     p.add_argument("--price", type=float, required=True)
     p.add_argument("--cogs", type=float, required=True, help="Product cost per order")
     p.add_argument("--shipping", type=float, default=0)
@@ -76,7 +78,8 @@ def main(argv=None):
     p.add_argument("--cac", type=float, required=True)
     p.add_argument("--horizon", type=int, default=12, help="Orders to count")
     a = p.parse_args(argv)
-    print(report(economics(a.price, a.cogs, a.shipping, a.fees, a.retention, a.cac, a.first_discount, a.gifts, a.horizon)))
+    result = economics(a.price, a.cogs, a.shipping, a.fees, a.retention, a.cac, a.first_discount, a.gifts, a.horizon)
+    print(json.dumps(result, indent=2, default=str) if a.json else report(result))
     return 0
 
 

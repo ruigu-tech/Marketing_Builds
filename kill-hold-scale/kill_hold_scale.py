@@ -12,6 +12,7 @@ Usage:
     python kill_hold_scale.py sample_data/ads.csv --target-cpa 30 --target-roas 2.0
 """
 import argparse
+import json
 import csv
 import sys
 from pathlib import Path
@@ -53,12 +54,14 @@ def report(results, target_cpa, target_roas):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report")
     p.add_argument("csv", type=Path)
     p.add_argument("--target-cpa", type=float, required=True)
     p.add_argument("--target-roas", type=float, default=2.0)
     a = p.parse_args(argv)
     rows = list(csv.DictReader(a.csv.open(newline="", encoding="utf-8")))
-    print(report(run(rows, a.target_cpa, a.target_roas), a.target_cpa, a.target_roas))
+    result = run(rows, a.target_cpa, a.target_roas)
+    print(json.dumps(result, indent=2, default=str) if a.json else report(result, a.target_cpa, a.target_roas))
     return 0
 
 

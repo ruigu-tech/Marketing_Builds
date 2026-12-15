@@ -89,11 +89,13 @@ def report(r):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report")
     p.add_argument("csv", type=Path)
     p.add_argument("--themes", type=Path, default=HERE / "themes.json")
     a = p.parse_args(argv)
     rows = list(csv.DictReader(a.csv.open(newline="", encoding="utf-8")))
-    print(report(mine(rows, json.loads(a.themes.read_text()))))
+    result = mine(rows, json.loads(a.themes.read_text()))
+    print(json.dumps(result, indent=2, default=str) if a.json else report(result))
     return 0
 
 

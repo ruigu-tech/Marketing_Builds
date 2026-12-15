@@ -13,6 +13,7 @@ Usage:
     python meeting_actions.py sample_data/standup.txt --date 2027-01-11 [--csv tasks.csv]
 """
 import argparse
+import json
 import csv
 import datetime as dt
 import re
@@ -90,13 +91,15 @@ def report(r, title):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("transcript", type=Path)
+    p.add_argument("--json", action="store_true", help="Print machine-readable JSON instead of the report")
+    p.add_argument("transcript", help="Transcript file, or - for stdin")
     p.add_argument("--date", type=dt.date.fromisoformat, default=dt.date.today(), help="Meeting date, for 'Friday' or 'tomorrow'")
     p.add_argument("--title", default="Meeting")
     p.add_argument("--csv", type=Path, help="Also write the tasks to this CSV")
     a = p.parse_args(argv)
-    r = extract(a.transcript.read_text(encoding="utf-8"), a.date)
-    print(report(r, a.title))
+    text = sys.stdin.read() if a.transcript == "-" else Path(a.transcript).read_text(encoding="utf-8")
+    r = extract(text, a.date)
+    print(json.dumps(r, indent=2, default=str) if a.json else report(r, a.title))
     if a.csv:
         with a.csv.open("w", newline="") as f:
             w = csv.writer(f)
