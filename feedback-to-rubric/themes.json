@@ -1,0 +1,42 @@
+{
+  "hook": {
+    "keywords": ["hook", "opening", "first line", "open with", "lead with", "scroll", "intro"],
+    "rule": "Open with the reader's problem or desire in the first line, not the brand name."
+  },
+  "focus": {
+    "keywords": ["too many", "one message", "competing", "cluttered", "pick one", "unclear what"],
+    "rule": "One message per asset. Supporting points prove it; they do not compete with it."
+  },
+  "claims": {
+    "keywords": ["claim", "legal", "compliance", "can't say", "cannot say", "not approved", "unverified", "remove \""],
+    "rule": "Only use claims on the approved list. Remove anything that is not verified."
+  },
+  "price": {
+    "keywords": ["price", "per cup", "cost", "discount", "cheaper", "per month", "value"],
+    "rule": "Make the price concrete: show a per-use price or compare it to something the reader already buys.",
+    "check": {"type": "regex", "pattern": "\\$\\d|\\d+ ?%|per (cup|day|week|month|use)"}
+  },
+  "proof": {
+    "keywords": ["testimonial", "review", "quote", "social proof", "customers say", "rating"],
+    "rule": "Include one piece of proof: a customer quote, a rating or a number.",
+    "check": {"type": "any_of", "terms": ["“", "\"", "review", "rated", "customers", "stars", "★"]}
+  },
+  "cta": {
+    "keywords": ["cta", "call to action", "button", "next step", "what do they do", "shop now"],
+    "rule": "End with one clear call to action that matches the landing page.",
+    "check": {"type": "any_of", "terms": ["shop", "start", "try", "order", "join", "book", "claim", "reserve", "get yours", "subscribe"]}
+  },
+  "length": {
+    "keywords": ["too long", "shorter", "wordy", "trim", "cut this", "tighten"],
+    "rule": "Keep it short. Ad primary text under 90 words; cut anything the reader does not need to act.",
+    "check": {"type": "max_words", "value": 90}
+  },
+  "tone": {
+    "keywords": ["tone", "voice", "salesy", "hype", "too formal", "sounds like ai", "generic"],
+    "rule": "Write like a person talking to one reader. No hype words, no generic AI phrasing."
+  },
+  "visual": {
+    "keywords": ["image", "visual", "photo", "font", "colour", "color", "design", "logo"],
+    "rule": "Visuals follow the brand kit and show the product in use."
+  }
+}
