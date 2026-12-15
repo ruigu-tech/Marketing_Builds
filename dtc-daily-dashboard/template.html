@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__BRAND__ · Daily dashboard</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #e4e4e0;
+    --text-primary: #191919; --text-secondary: #666666; --grid: #ececea;
+    --series-1: #257de0; --series-2: #f47230;
+    --good: #008a17; --critical: #d03b3b;
+  }
+  @media (prefers-color-scheme: dark) {
+    .viz-root {
+      color-scheme: dark;
+      --surface-0: #111111; --surface-1: #191919; --border: #2c2c2c;
+      --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #262626;
+      --series-1: #338ced; --series-2: #e76624;
+      --good: #0aac23; --critical: #eb6263;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .viz-root { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--surface-0);
+              color: var(--text-primary); min-height: 100vh; padding: 24px; }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  .sub { color: var(--text-secondary); margin: 0 0 20px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .tile .label { color: var(--text-secondary); font-size: 12px; }
+  .tile .value { font-size: 24px; font-weight: 600; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .delta { font-size: 12px; color: var(--text-secondary); }
+  .delta .up, .delta .down { font-weight: 600; }
+  .delta .good { color: var(--good); } .delta .bad { color: var(--critical); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } .viz-root { padding: 14px; } }
+  .chart { position: relative; }
+  .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+         border-radius: 6px; padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.12);
+         white-space: nowrap; display: none; font-variant-numeric: tabular-nums; }
+  .actions { list-style: none; padding: 0; margin: 0; }
+  .actions li { padding: 10px 0; border-top: 1px solid var(--border); }
+  .actions li:first-child { border-top: 0; padding-top: 0; }
+  .actions b { display: block; }
+  .tag { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+  th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--text-secondary); font-weight: 500; }
+  details summary { cursor: pointer; font-weight: 600; }
+  .foot { color: var(--text-secondary); font-size: 12px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <h1>__BRAND__</h1>
+  <p class="sub" id="period"></p>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>What to do next</h2>
+      <ul class="actions" id="actions"></ul>
+    </div>
+    <div class="card">
+      <h2>Funnel: this week vs last week</h2>
+      <p class="delta" style="margin:-8px 0 8px">Bar length uses a square-root scale so the later steps stay visible; the numbers are exact.</p>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>This week</span><span><i style="background:var(--series-2)"></i>Last week</span></div>
+      <div class="chart" id="funnel"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Revenue and ad spend per day</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Revenue</span><span><i style="background:var(--series-2)"></i>Ad spend</span></div>
+      <div class="chart" id="revspend"></div>
+    </div>
+    <div class="card">
+      <h2>MER per day (revenue for each $1 of ads)</h2>
+      <div class="legend"><span>Dashed line: target</span></div>
+      <div class="chart" id="mer"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>Daily numbers (last 14 days)</summary>
+      <div style="overflow-x:auto; margin-top:10px"><table id="table"></table></div>
+    </details>
+  </div>
+  <p class="foot">Built by dtc-daily-dashboard from Shopify, Meta Ads, Google Ads, GA4 and Klaviyo exports.</p>
+</div>
+</div>
+
+<script>
+const D = __DATA__;
+const $ = (id) => document.getElementById(id);
+const money = (v, dp = 0) => "$" + v.toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+const pct = (v, dp = 1) => (v * 100).toFixed(dp) + "%";
+const shortDate = (s) => new Date(s + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const tw = D.this_week, lw = D.last_week;
+
+$("period").textContent = `This week ${shortDate(tw.start)} to ${shortDate(tw.end)}, compared with ${shortDate(lw.start)} to ${shortDate(lw.end)}.`;
+
+// KPI tiles: change arrows carry an icon + words, never colour alone.
+const tiles = [
+  ["Revenue", money(tw.revenue), tw.revenue, lw.revenue, true],
+  ["Orders", tw.orders.toLocaleString(), tw.orders, lw.orders, true],
+  ["Ad spend", money(tw.spend), tw.spend, lw.spend, null],
+  ["MER", tw.mer.toFixed(2) + "x", tw.mer, lw.mer, true],
+  ["CAC", money(tw.cac, 2), tw.cac, lw.cac, false],
+  ["Site conversion", pct(tw.cvr, 2), tw.cvr, lw.cvr, true],
+];
+$("tiles").innerHTML = tiles.map(([label, value, now, prev, upIsGood]) => {
+  const ch = prev ? (now - prev) / prev * 100 : 0;
+  const dir = ch >= 0 ? "up" : "down";
+  const cls = upIsGood === null ? "" : ((ch >= 0) === upIsGood ? "good" : "bad");
+  const arrow = ch >= 0 ? "▲" : "▼";
+  return `<div class="card tile"><div class="label">${label}</div><div class="value">${value}</div>
+    <div class="delta"><span class="${dir} ${cls}">${arrow} ${Math.abs(ch).toFixed(1)}%</span> vs last week</div></div>`;
+}).join("");
+
+$("actions").innerHTML = D.actions.map(a =>
+  `<li><span class="tag">${a.area}</span><b>${a.title}</b>${a.why}</li>`).join("");
+
+// ---------- small SVG chart helpers ----------
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); return Math.ceil(v / p) * p; }
+
+function lineChart(host, rows, series, opts) {
+  const W = 480, H = 220, m = { t: 10, r: 64, b: 26, l: 52 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opts.label });
+  host.appendChild(svg);
+  const tip = document.createElement("div"); tip.className = "tip"; host.appendChild(tip);
+  const maxV = niceMax(Math.max(...series.flatMap(s => rows.map(r => r[s.key])), opts.ref || 0));
+  const x = i => m.l + i * (W - m.l - m.r) / (rows.length - 1);
+  const y = v => H - m.b - v / maxV * (H - m.t - m.b);
+  for (let g = 0; g <= 4; g++) {
+    const v = maxV * g / 4;
+    el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: "var(--grid)" }, svg);
+    el("text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end", "font-size": 10, fill: "var(--text-secondary)" }, svg).textContent = opts.fmt(v);
+  }
+  [0, Math.floor(rows.length / 2), rows.length - 1].forEach(i =>
+    el("text", { x: x(i), y: H - 8, "text-anchor": "middle", "font-size": 10, fill: "var(--text-secondary)" }, svg).textContent = shortDate(rows[i].date));
+  if (opts.ref) el("line", { x1: m.l, x2: W - m.r, y1: y(opts.ref), y2: y(opts.ref), stroke: "var(--text-secondary)", "stroke-dasharray": "4 4" }, svg);
+  series.forEach(s => {
+    el("path", { d: rows.map((r, i) => `${i ? "L" : "M"}${x(i)},${y(r[s.key])}`).join(""), fill: "none",
+                 stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  });
+  // end labels, nudged apart so they never overlap
+  const ends = series.map(s => ({ name: s.name, y: y(rows[rows.length - 1][s.key]) + 4 })).sort((a, b) => a.y - b.y);
+  for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 12) ends[k].y = ends[k - 1].y + 12;
+  ends.forEach(e => el("text", { x: W - m.r + 6, y: e.y, "font-size": 10, fill: "var(--text-primary)" }, svg).textContent = e.name);
+  // crosshair + tooltip
+  const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "var(--text-secondary)", visibility: "hidden" }, svg);
+  const dots = series.map(s => el("circle", { r: 4, fill: s.color, stroke: "var(--surface-1)", "stroke-width": 2, visibility: "hidden" }, svg));
+  const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
+  hit.addEventListener("pointermove", ev => {
+    const box = svg.getBoundingClientRect();
+    const px = (ev.clientX - box.left) * W / box.width;
+    const i = Math.max(0, Math.min(rows.length - 1, Math.round((px - m.l) / ((W - m.l - m.r) / (rows.length - 1)))));
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    series.forEach((s, k) => { dots[k].setAttribute("cx", x(i)); dots[k].setAttribute("cy", y(rows[i][s.key])); dots[k].setAttribute("visibility", "visible"); });
+    tip.innerHTML = `<b>${shortDate(rows[i].date)}</b><br>` + series.map(s => `${s.name}: ${opts.fmt(rows[i][s.key], true)}`).join("<br>");
+    tip.style.display = "block";
+    const left = x(i) / W * box.width;
+    tip.style.left = (left > box.width / 2 ? left - tip.offsetWidth - 12 : left + 12) + "px";
+    tip.style.top = "8px";
+  });
+  hit.addEventListener("pointerleave", () => { tip.style.display = "none"; cross.setAttribute("visibility", "hidden"); dots.forEach(d => d.setAttribute("visibility", "hidden")); });
+}
+
+function funnelChart(host) {
+  const stages = [["Sessions", "sessions"], ["Added to cart", "add_to_carts"], ["Checkout", "checkouts"], ["Purchased", "purchases"]];
+  const W = 480, rowH = 46, m = { l: 96, r: 90 }, H = stages.length * rowH + 4;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Funnel this week versus last week" });
+  host.appendChild(svg);
+  const tip = document.createElement("div"); tip.className = "tip"; host.appendChild(tip);
+  const maxV = Math.max(tw.sessions, lw.sessions);
+  const scale = v => Math.max(4, Math.sqrt(v / maxV) * (W - m.l - m.r)); // square-root scale so later stages stay visible
+  stages.forEach(([name, key], i) => {
+    const y0 = i * rowH + 4;
+    el("text", { x: m.l - 8, y: y0 + 18, "text-anchor": "end", "font-size": 11, fill: "var(--text-primary)" }, svg).textContent = name;
+    [[tw, "var(--series-1)", "This week"], [lw, "var(--series-2)", "Last week"]].forEach(([wk, color, label], k) => {
+      const yy = y0 + k * 16;
+      const bar = el("rect", { x: m.l, y: yy, width: scale(wk[key]), height: 14, rx: 3, fill: color }, svg);
+      el("text", { x: m.l + scale(wk[key]) + 6, y: yy + 11, "font-size": 10, fill: "var(--text-secondary)" }, svg).textContent = wk[key].toLocaleString();
+      const prevKey = i ? stages[i - 1][1] : null;
+      const rate = prevKey ? ` (${pct(wk[key] / wk[prevKey])} of previous step)` : "";
+      bar.addEventListener("pointermove", ev => {
+        const box = host.getBoundingClientRect();
+        tip.innerHTML = `<b>${name}</b>, ${label}<br>${wk[key].toLocaleString()}${rate}`;
+        tip.style.display = "block"; tip.style.left = (ev.clientX - box.left + 12) + "px"; tip.style.top = (ev.clientY - box.top + 12) + "px";
+      });
+      bar.addEventListener("pointerleave", () => tip.style.display = "none");
+    });
+  });
+}
+
+lineChart($("revspend"), D.daily, [
+  { key: "revenue", name: "Revenue", color: "var(--series-1)" },
+  { key: "spend", name: "Ad spend", color: "var(--series-2)" },
+], { label: "Revenue and ad spend per day", fmt: (v, exact) => exact ? money(v) : "$" + (v >= 1000 ? (v / 1000).toFixed(1) + "k" : v.toFixed(0)) });
+lineChart($("mer"), D.daily, [{ key: "mer", name: "MER", color: "var(--series-1)" }],
+  { label: "MER per day", ref: D.targets.mer, fmt: v => v.toFixed(1) + "x" });
+funnelChart($("funnel"));
+
+// table view
+const cols = [["Date", r => shortDate(r.date)], ["Revenue", r => money(r.revenue)], ["Orders", r => r.orders],
+  ["Spend", r => money(r.spend)], ["MER", r => r.mer.toFixed(2) + "x"], ["CAC", r => money(r.cac, 2)],
+  ["Sessions", r => r.sessions.toLocaleString()], ["Conv.", r => pct(r.cvr, 2)], ["Email rev.", r => money(r.email_revenue)]];
+$("table").innerHTML = "<tr>" + cols.map(c => `<th>${c[0]}</th>`).join("") + "</tr>" +
+  D.daily.slice(-14).reverse().map(r => "<tr>" + cols.map(c => `<td>${c[1](r)}</td>`).join("") + "</tr>").join("");
+</script>
+</body>
+</html>
