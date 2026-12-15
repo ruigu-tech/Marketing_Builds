@@ -1,0 +1,20 @@
+{
+  "account": "Northwind Coffee (sample data)",
+  "flows": [
+    {"name": "Welcome Series - New Subscriber", "status": "live", "trigger": "Joined list: Newsletter",
+     "messages": [{"delay_hours": 0, "subject": "Welcome to Northwind"}, {"delay_hours": 48, "subject": "How we roast"}],
+     "last_30d": {"recipients": 1820, "revenue": 4210.50}},
+    {"name": "Abandoned Checkout", "status": "live", "trigger": "Started Checkout",
+     "messages": [{"delay_hours": 4, "subject": "Still thinking it over?"}, {"delay_hours": 24, "subject": "Your beans are waiting"}],
+     "last_30d": {"recipients": 960, "revenue": 6890.00}},
+    {"name": "Post Purchase - Placed Order", "status": "draft", "trigger": "Placed Order",
+     "messages": [{"delay_hours": 1, "subject": "Thank you for your order"}],
+     "last_30d": {"recipients": 0, "revenue": 0}},
+    {"name": "Browse Abandonment", "status": "manual", "trigger": "Viewed Product",
+     "messages": [{"delay_hours": 2, "subject": "Still curious?"}],
+     "last_30d": {"recipients": 140, "revenue": 210.00}},
+    {"name": "Refill reminder", "status": "live", "trigger": "Placed Order",
+     "messages": [{"delay_hours": 504, "subject": "Running low on beans?"}],
+     "last_30d": {"recipients": 410, "revenue": 1630.00}}
+  ]
+}
